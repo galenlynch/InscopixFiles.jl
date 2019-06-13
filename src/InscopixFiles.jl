@@ -1,8 +1,13 @@
 module InscopixFiles
 
-using Dates
+using Dates: DateTime, @dateformat_str, hour, Hour
 using GLUtilities: PreciseDateTime
-using LightXML
+using LightXML: find_element,
+    get_elements_by_tagname,
+    attribute,
+    content,
+    parse_file,
+    root
 
 export
     INSCOPIX_XML_REG,
@@ -131,4 +136,5 @@ function InscopixMetadata(xd)
 end
 
 InscopixMetadata(fname::AbstractString) = InscopixMetadata(parse_file(fname))
+
 end # module

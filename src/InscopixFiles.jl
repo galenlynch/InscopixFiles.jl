@@ -137,4 +137,23 @@ end
 
 InscopixMetadata(fname::AbstractString) = InscopixMetadata(parse_file(fname))
 
+function check_for_missing_decompressed_files(searchdir, dir_listing)
+    missing_tiffs = similar(dir_listing)
+    nmissing = 0
+    for xml in filter(x -> occursin(INSCOPIX_XML_REG, x), dir_listing)
+        metad = InscopixMetadata(joinpath(searchdir, xml))
+        dec_names = map(x -> x.name, metad.decompressed)
+        found_tiffs = indexin(dec_names, dir_listing)
+        n_this_missing = count(isnothing, found_tiffs)
+        missing_tiffs[nmissing + 1:nmissing + n_this_missing] =
+            dec_names[found_tiffs .== nothing]
+        nmissing += n_this_missing
+    end
+    resize!(missing_tiffs, nmissing)
+    missing_tiffs
+end
+
+check_for_missing_decompressed_files(searchdir::AbstractString) =
+    check_for_missing_decompressed_files(searchdir, readdir(searchdir))
+
 end # module

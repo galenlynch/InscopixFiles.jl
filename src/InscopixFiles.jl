@@ -1,5 +1,10 @@
 module InscopixFiles
 
+export
+    INSCOPIX_XML_REG,
+    InscopixMetadata,
+    VideoFile
+
 using Dates: DateTime, @dateformat_str, hour, Hour
 using GLUtilities: PreciseDateTime
 using LightXML: find_element,
@@ -8,11 +13,6 @@ using LightXML: find_element,
     content,
     parse_file,
     root
-
-export
-    INSCOPIX_XML_REG,
-    InscopixMetadata,
-    VideoFile
 
 const INSCOPIX_DATETIME_REG = r"(.*\.\d{3})(\d{3})\s*(AM|PM)?$"i
 const INSCOPIX_DF = dateformat"u d, y H:M:S.s"

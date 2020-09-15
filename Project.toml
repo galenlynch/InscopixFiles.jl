@@ -1,7 +1,7 @@
 name = "InscopixFiles"
 uuid = "7f5789ec-5f73-57b2-a383-f6907311fb4c"
 authors = ["Galen Lynch <galen.lynch@gmail.com>"]
-version = "0.1.0"
+version = "0.1.1"
 
 [deps]
 Dates = "ade2ca70-3891-5945-98fb-dc099432e06a"
@@ -9,6 +9,6 @@ GLUtilities = "8b4c6747-1f02-570a-a961-a96037df41d6"
 LightXML = "9c8b4983-aa76-5018-a973-4c85ecc9e179"
 
 [compat]
-GLUtilities = "0.0.5 - 0.1"
+GLUtilities = "0.0.5 - 0.2"
 LightXML = "0.8 - 0.9"
 julia = "0.7 - 1"

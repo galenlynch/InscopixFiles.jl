@@ -1,18 +1,10 @@
 module InscopixFiles
 
-export
-    INSCOPIX_XML_REG,
-    InscopixMetadata,
-    VideoFile
+export INSCOPIX_XML_REG, InscopixMetadata, VideoFile
 
 using Dates: DateTime, @dateformat_str, hour, Hour
 using GLUtilities: PreciseDateTime
-using LightXML: find_element,
-    get_elements_by_tagname,
-    attribute,
-    content,
-    parse_file,
-    root
+using LightXML: find_element, get_elements_by_tagname, attribute, content, parse_file, root
 
 const INSCOPIX_DATETIME_REG = r"(.*\.\d{3})(\d{3})\s*(AM|PM)?$"i
 const INSCOPIX_DF = dateformat"u d, y H:M:S.s"
@@ -24,11 +16,9 @@ function parse_attr(f, attrs, name)
     f(content(el))
 end
 
-parse_attr(::Type{T}, attrs, name) where T =
-    parse_attr(x -> parse(T, x), attrs, name)
+parse_attr(::Type{T}, attrs, name) where {T} = parse_attr(x -> parse(T, x), attrs, name)
 
-find_attr_element_by_name(attrs, s) =
-    filter(x -> attribute(x, "name") == s, attrs)[1]
+find_attr_element_by_name(attrs, s) = filter(x -> attribute(x, "name") == s, attrs)[1]
 
 function inscopix_datetime(s)
     m = match(INSCOPIX_DATETIME_REG, s)
@@ -42,8 +32,7 @@ function parse_int_arr(s)
     isempty(s) && throw(ArgumentError("$s is not a vector"))
     first_ind = firstindex(s)
     last_ind = lastindex(s)
-    s[first_ind] == '[' && s[last_ind] == ']' ||
-        throw(ArgumentError("$s is not a vector"))
+    s[first_ind] == '[' && s[last_ind] == ']' || throw(ArgumentError("$s is not a vector"))
     subs = SubString(s, nextind(s, first_ind), prevind(s, last_ind))
     Int[parse(Int, m.match) for m in eachmatch(r"[0-9]+", subs)]
 end
@@ -91,24 +80,24 @@ function InscopixMetadata(xd)
     attrs_el = find_element(xr, "attrs")
     attrs = get_elements_by_tagname(attrs_el, "attr")
 
-    width           = parse_attr(Int,                attrs, "width")
-    height          = parse_attr(Int,                attrs, "height")
-    fps             = parse_attr(Float32,            attrs, "fps")
-    exposure        = parse_attr(Float32,            attrs, "exposure")
-    duration        = parse_attr(parse_inscopix_dur, attrs, "time")
-    nframes         = parse_attr(Int,                attrs, "frames")
-    ndropped        = parse_attr(Int,                attrs, "dropped_count")
-    dropped_frames  = parse_attr(parse_int_arr,      attrs, "dropped")
-    gain            = parse_attr(Float32,            attrs, "gain")
-    ledpower        = parse_attr(Int,                attrs, "led_power")
-    recording_start = parse_attr(inscopix_datetime,  attrs, "record_start")
-    recording_stop  = parse_attr(inscopix_datetime,  attrs, "record_end")
-    hardware_serial = parse_attr(string,             attrs, "hardware_serial_number")
+    width = parse_attr(Int, attrs, "width")
+    height = parse_attr(Int, attrs, "height")
+    fps = parse_attr(Float32, attrs, "fps")
+    exposure = parse_attr(Float32, attrs, "exposure")
+    duration = parse_attr(parse_inscopix_dur, attrs, "time")
+    nframes = parse_attr(Int, attrs, "frames")
+    ndropped = parse_attr(Int, attrs, "dropped_count")
+    dropped_frames = parse_attr(parse_int_arr, attrs, "dropped")
+    gain = parse_attr(Float32, attrs, "gain")
+    ledpower = parse_attr(Int, attrs, "led_power")
+    recording_start = parse_attr(inscopix_datetime, attrs, "record_start")
+    recording_stop = parse_attr(inscopix_datetime, attrs, "record_end")
+    hardware_serial = parse_attr(string, attrs, "hardware_serial_number")
 
     raw_filenode = find_element(xr, "file")
     raw_finfo = VideoFile(raw_filenode)
 
-    dec_node= find_element(xr, "decompressed")
+    dec_node = find_element(xr, "decompressed")
     if dec_node == nothing
         dec_finfos = VideoFile[]
     else
@@ -131,7 +120,7 @@ function InscopixMetadata(xd)
         recording_stop,
         hardware_serial,
         raw_finfo,
-        dec_finfos
+        dec_finfos,
     )
 end
 
@@ -145,7 +134,7 @@ function check_for_missing_decompressed_files(searchdir, dir_listing)
         dec_names = map(x -> x.name, metad.decompressed)
         found_tiffs = indexin(dec_names, dir_listing)
         n_this_missing = count(isnothing, found_tiffs)
-        missing_tiffs[nmissing + 1:nmissing + n_this_missing] =
+        missing_tiffs[(nmissing+1):(nmissing+n_this_missing)] =
             dec_names[found_tiffs .== nothing]
         nmissing += n_this_missing
     end
